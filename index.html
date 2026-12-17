@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ঘরের খাতা — বাজার ও কাজের তালিকা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f1e8; --card:#fffdf8; --ink:#2a2824; --mute:#7a746a; --line:#e6dfd0;
+  --pri:#1f6f5c; --pri-ink:#ffffff; --pri-soft:#dcefe8; --acc:#d9822b; --danger:#b8402f;
+  --shadow:0 2px 10px rgba(60,50,30,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#181a19; --card:#222523; --ink:#ece8df; --mute:#a39d90; --line:#34382f;
+    --pri:#4fb597; --pri-ink:#0d1f19; --pri-soft:#22372f; --acc:#e9a255; --danger:#e57a68; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali','Kalpurush',serif;
+  background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5;font-weight:400;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,strong,b{font-weight:400}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;font-weight:400}
+button{cursor:pointer}
+#app{max-width:600px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
+.top h1{margin:0;font-size:24px;color:var(--pri)}
+.sync{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);
+  border-radius:20px;padding:5px 12px;font-size:13.5px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:#a8a39a;display:inline-block}
+.dot.ok{background:#2e9e66}.dot.wait{background:var(--acc)}.dot.sync{background:var(--acc);animation:blink 1s infinite}
+.dot.err,.dot.bad{background:var(--danger)}
+@keyframes blink{50%{opacity:.25}}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 20px}
+.main h2{margin:10px 2px 12px;font-size:21px;color:var(--pri)}
+.datebar{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;color:var(--pri);box-shadow:var(--shadow);padding:0}
+.datebtn{position:relative;flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:6px 10px;text-align:center;box-shadow:var(--shadow);min-width:0}
+.datebtn .dl{font-size:17px}
+.datebtn .ds{font-size:12.5px;color:var(--mute)}
+.datepick{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;cursor:pointer}
+.tc{text-align:center;margin:-4px 0 8px}
+.link{background:none;border:0;color:var(--pri);padding:6px 8px;text-decoration:underline;font-size:15px}
+.link.danger{color:var(--danger)}
+.seg{display:flex;background:var(--line);border-radius:14px;padding:4px;margin-bottom:10px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:9px 6px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:var(--shadow)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 16px;background:var(--pri);color:var(--pri-ink);margin-top:8px;text-align:center}
+.btn.big{padding:15px 16px;font-size:18px;margin-top:0;margin-bottom:6px}
+.btn.sec{background:var(--pri-soft);color:var(--pri)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:transparent;border:1.5px solid var(--danger);color:var(--danger)}
+.prog{height:7px;background:var(--line);border-radius:6px;overflow:hidden;margin:12px 2px 4px}
+.prog i{display:block;height:100%;background:var(--pri);transition:width .25s}
+.progtxt{font-size:13.5px;color:var(--mute);margin:0 2px 2px}
+.cat{display:flex;justify-content:space-between;margin:16px 4px 6px;color:var(--pri);font-size:15.5px}
+.cat span:last-child{color:var(--mute);font-size:13.5px}
+.item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:8px 8px 8px 6px;margin-bottom:8px}
+.chkbtn{flex:none;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--pri);display:grid;place-items:center;color:var(--pri-ink)}
+.chk.on{background:var(--pri)}
+.item .body{flex:1;min-width:0;padding:2px 0}
+.nm{word-break:break-word}
+.meta{font-size:14px;color:var(--mute)}
+.item.done .nm{text-decoration:line-through;color:var(--mute)}
+.cost{flex:none;border:0;background:var(--pri-soft);color:var(--pri);border-radius:20px;padding:5px 11px;font-size:14.5px}
+.cost.none{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.pen{flex:none;width:38px;height:38px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0}
+.addbtn{flex:none;border:0;background:var(--pri-soft);color:var(--pri);border-radius:20px;padding:7px 13px;font-size:15px}
+.added{flex:none;color:var(--pri);font-size:14.5px;padding:0 6px}
+.banner{background:var(--pri-soft);color:var(--pri);border-radius:12px;padding:10px 12px;margin:6px 0 4px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.empty{text-align:center;color:var(--mute);padding:26px 12px;font-size:16px}
+.empty .btn{margin-top:14px}
+.in{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;margin-top:4px;
+  -webkit-appearance:none;appearance:none}
+select.in{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.in.sub{margin-top:8px}
+.in:focus{outline:none;border-color:var(--pri)}
+label{display:block;margin-top:12px;font-size:14.5px;color:var(--mute)}
+.row{display:flex;gap:10px}
+.gap{height:6px}
+.hint{color:var(--mute);font-size:14.5px;margin:2px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:18px;color:var(--pri)}
+details{margin-top:12px;font-size:15px}
+summary{color:var(--pri);padding:6px 0}
+ol{padding-left:22px;margin:6px 0}
+li{margin-bottom:6px}
+.crow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.mh{display:flex;justify-content:space-between;margin:16px 4px 8px;color:var(--pri)}
+.mh span:last-child{color:var(--ink);font-size:15px}
+.arc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px}
+.arc .cost.big{background:transparent;padding:0;font-size:16px}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12.5px;background:var(--pri-soft);color:var(--pri)}
+.tag.k{background:#f6e6d3;color:#9a5a14}
+@media (prefers-color-scheme:dark){.tag.k{background:#3b2f20;color:#e9a255}}
+.totalbar{flex:none;background:var(--pri);color:var(--pri-ink);padding:9px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.totalbar .tl{font-size:14px;opacity:.9}
+.totalbar .ts{font-size:12.5px;opacity:.8}
+.totalbar .tv{font-size:24px}
+.nav{flex:none;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:transparent;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--mute);font-size:12.5px}
+.nav button.on{color:var(--pri)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:600px;border-radius:22px 22px 0 0;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;max-height:92dvh;overflow:auto;animation:up .2s ease}
+.sheet h3{margin:0 0 4px;font-size:20px;color:var(--pri)}
+.sheet ul{margin:6px 0 10px;padding-left:20px;color:var(--mute);font-size:15px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2824;color:#fff;
+  padding:10px 18px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90%;text-align:center;font-size:15.5px}
+.toast.show{opacity:1}
+@media (min-width:640px){ body{background:#e9e3d4} #app{box-shadow:0 0 30px rgba(0,0,0,.12)} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>ঘরের খাতা</h1>
+    <button class="sync" id="syncpill" data-act="syncpill"><i class="dot off" id="dot"></i><span id="stxt">সিঙ্ক বন্ধ</span></button>
+  </header>
+  <main id="main" class="main"></main>
+  <div id="totalbar" class="totalbar">
+    <div><div class="tl" id="tlabel"></div><div class="ts" id="tsub"></div></div>
+    <div class="tv" id="tval"></div>
+  </div>
+  <nav class="nav">
+    <button data-act="tab" data-tab="day"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>তালিকা</button>
+    <button data-act="tab" data-tab="master"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>মূল তালিকা</button>
+    <button data-act="tab" data-tab="archive"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>আর্কাইভ</button>
+    <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>সেটিং</button>
+  </nav>
+</div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="impf" accept="application/json" style="display:none">
+
+<script>
+(function(){
+'use strict';
+
+/* ================= ধ্রুবক ও সহায়ক ================= */
+var DEF_CATS={
+  b:['সবজি','ফলমূল','মাছ-মাংস','ডিম-দুধ','মুদি (চাল-ডাল)','মসলা','তেল-ঘি','নাস্তা-বিস্কুট','পানীয়','পরিষ্কার-পরিচ্ছন্নতা','অন্যান্য'],
+  k:['ঘরের কাজ','রান্নাঘর','বাইরের কাজ','বিল-পেমেন্ট','পড়াশোনা-লেখালেখি','স্বাস্থ্য','অন্যান্য']
+};
+var UNITS=['কেজি','গ্রাম','লিটার','মিলিলিটার','পিস','হালি','ডজন','প্যাকেট','বোতল','কৌটা','আঁটি','বস্তা','টুকরা','বান্ডিল'];
+var TNAME={b:'বাজার',k:'কাজ'};
+var TGEN={b:'বাজারের',k:'কাজের'};
+var MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+var BD='০১২৩৪৫৬৭৮৯';
+var LS_CFG='ghorerkhata.cfg.v1', LS_DATA='ghorerkhata.data.v1';
+var SVGA='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+var I={
+  left:'<svg '+SVGA+' width="22" height="22" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg>',
+  right:'<svg '+SVGA+' width="22" height="22" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>',
+  check:'<svg '+SVGA+' width="17" height="17" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pen:'<svg '+SVGA+' width="19" height="19" stroke-width="1.9"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
+};
+var $=function(s){return document.querySelector(s);};
+var pad=function(n){return String(n).padStart(2,'0');};
+function bn(s){return String(s).replace(/\d/g,function(d){return BD[d];});}
+function en(s){return String(s).replace(/[০-৯]/g,function(d){return BD.indexOf(d);});}
+function money(n){return '৳ '+bn(Number(n).toLocaleString('en-IN',{maximumFractionDigits:2}));}
+function parseNum(s){
+  s=en(String(s==null?'':s)).replace(/[,\s]/g,'').replace(/[^\d.]/g,'');
+  if(s===''||s==='.')return null;
+  var n=parseFloat(s);return isFinite(n)?n:null;
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function norm(s){return String(s==null?'':s).trim().replace(/\s+/g,' ').toLowerCase();}
+function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function todayKey(){return keyOf(new Date());}
+function dOf(k){var p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function addDays(k,n){var d=dOf(k);d.setDate(d.getDate()+n);return keyOf(d);}
+function dateLabel(k){var d=dOf(k);return WD[d.getDay()]+', '+bn(d.getDate())+' '+MONTHS[d.getMonth()]+' '+bn(d.getFullYear());}
+function monthLabel(k){var d=dOf(k);return MONTHS[d.getMonth()]+' '+bn(d.getFullYear());}
+function relTag(k){var t=todayKey();if(k===t)return 'আজ';if(k===addDays(t,1))return 'আগামীকাল';if(k===addDays(t,-1))return 'গতকাল';return '';}
+function uid(p){return p+'|'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+/* ================= অবস্থা ================= */
+var cfg={url:'',code:'',name:'',welcomed:false};
+var R={}, dirty=new Set(), since=0, lastU=0, lastSyncAt=0;
+var st={tab:'day',type:'b',date:todayKey(),mtype:'b',q:''};
+var lastCat={b:'',k:''};
+
+function load(){
+  try{Object.assign(cfg,JSON.parse(localStorage.getItem(LS_CFG)||'{}'));}catch(e){}
+  try{var d=JSON.parse(localStorage.getItem(LS_DATA)||'null');if(d){R=d.R||{};dirty=new Set(d.dirty||[]);since=d.since||0;}}catch(e){}
+}
+function save(){try{localStorage.setItem(LS_DATA,JSON.stringify({R:R,dirty:Array.from(dirty),since:since}));}catch(e){}}
+function saveCfg(){try{localStorage.setItem(LS_CFG,JSON.stringify(cfg));}catch(e){}}
+function nowU(){lastU=Math.max(Date.now(),lastU+1);return lastU;}
+function put(rec){rec.u=nowU();R[rec.id]=rec;dirty.add(rec.id);save();schedSync();return rec;}
+function upd(r,ch){return put(Object.assign({},r,ch));}
+
+/* ================= ডেটা-প্রশ্ন ================= */
+function all(k){return Object.keys(R).map(function(i){return R[i];}).filter(function(r){return r.k===k&&!r.x;});}
+function customCats(t){return all('c').filter(function(r){return r.t===t;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
+function catsFor(t){
+  var out=DEF_CATS[t].slice();
+  customCats(t).forEach(function(c){if(!out.some(function(o){return norm(o)===norm(c.n);}))out.push(c.n);});
+  return out;
+}
+function ensureCat(t,name){
+  if(!catsFor(t).some(function(c){return norm(c)===norm(name);}))
+    put({id:uid('c'),k:'c',t:t,n:name,ts:Date.now()});
+}
+function masters(t){
+  var map=new Map();
+  all('m').filter(function(r){return r.t===t;}).forEach(function(r){
+    var key=norm(r.n),ex=map.get(key);
+    if(!ex||(r.ts||0)<(ex.ts||0))map.set(key,r);
+  });
+  return Array.from(map.values());
+}
+function ensureMaster(t,n,c,q,un){
+  if(masters(t).some(function(r){return norm(r.n)===norm(n);}))return;
+  put({id:uid('m'),k:'m',t:t,n:n,c:c,q:q,un:un,ts:Date.now()});
+}
+function dayItems(dt,t){
+  var map=new Map();
+  Object.keys(R).forEach(function(id){
+    var r=R[id];
+    if(r.k!=='i'||r.x||r.dt!==dt||r.t!==t)return;
+    var key=norm(r.n),ex=map.get(key);
+    if(!ex||(r.dn&&!ex.dn)||(!!r.dn===!!ex.dn&&(r.ts||0)<(ex.ts||0)))map.set(key,r);
+  });
+  return Array.from(map.values());
+}
+function totalCost(dt,t){
+  return dayItems(dt,t).reduce(function(s,r){return s+(r.dn&&typeof r.co==='number'?r.co:0);},0);
+}
+function metaOf(dt,t){return R['d|'+dt+'|'+t];}
+function isDone(dt,t){var m=metaOf(dt,t);return !!(m&&m.cm&&!m.x);}
+function setComplete(dt,t,v){
+  var old=metaOf(dt,t)||{};
+  put({id:'d|'+dt+'|'+t,k:'d',dt:dt,t:t,cm:v,ts:old.ts||Date.now()});
+}
+function newItem(dt,t,f){
+  return put({id:uid('i'),k:'i',t:t,dt:dt,n:f.n,c:f.c,q:f.q,un:f.un,dn:0,co:null,by:cfg.name||'',ts:Date.now()});
+}
+function qtyTxt(r){
+  if(r.t!=='b'||r.q==null)return '';
+  return bn(r.q)+(r.un?' '+r.un:'');
+}
+function groups(t,items){
+  var order=catsFor(t).map(norm),g={};
+  items.forEach(function(r){var c=r.c||'অন্যান্য';(g[c]=g[c]||[]).push(r);});
+  return Object.keys(g).sort(function(a,b){
+    var ia=order.indexOf(norm(a)),ib=order.indexOf(norm(b));
+    return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b);
+  }).map(function(n){
+    return {name:n,list:g[n].sort(function(a,b){return (a.dn?1:0)-(b.dn?1:0)||(a.ts||0)-(b.ts||0);})};
+  });
+}
+
+/* ================= ছোট UI সরঞ্জাম ================= */
+var tt;
+function toast(m){var el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('show');},2300);}
+var ov=$('#ov'),shEl=$('#sheet');
+function sheet(html){shEl.innerHTML=html;ov.classList.add('show');shEl.scrollTop=0;}
+function closeSheet(){ov.classList.remove('show');shEl.innerHTML='';}
+ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-close]'))closeSheet();});
+
+/* ================= ভিউ ================= */
+function dateBar(dt,sub){
+  var rel=relTag(dt);
+  return '<div class="datebar"><button class="ic" data-act="prev" aria-label="আগের দিন">'+I.left+'</button>'+
+    '<div class="datebtn"><div class="dl">'+dateLabel(dt)+'</div><div class="ds">'+(rel?rel+' · ':'')+(sub||'তারিখ বদলাতে এখানে চাপুন')+'</div>'+
+    '<input type="date" class="datepick" value="'+dt+'"></div>'+
+    '<button class="ic" data-act="next" aria-label="পরের দিন">'+I.right+'</button></div>'+
+    (dt!==todayKey()?'<div class="tc"><button class="link" data-act="today">আজকের তারিখে ফিরুন</button></div>':'');
+}
+function segHtml(act,cur,nb,nk){
+  function cnt(a){return a&&a.length?' ('+bn(a.filter(function(r){return r.dn;}).length)+'/'+bn(a.length)+')':'';}
+  return '<div class="seg"><button data-act="'+act+'" data-t="b" class="'+(cur==='b'?'on':'')+'">বাজার'+cnt(nb)+'</button>'+
+    '<button data-act="'+act+'" data-t="k" class="'+(cur==='k'?'on':'')+'">দৈনন্দিন কাজ'+cnt(nk)+'</button></div>';
+}
+function itemRow(r){
+  var done=!!r.dn,qt=qtyTxt(r);
+  var who=(r.by&&r.by!==cfg.name)?(qt?' · ':'')+esc(r.by)+' যোগ করেছেন':'';
+  var meta=(qt||who)?'<div class="meta">'+qt+who+'</div>':'';
+  var cost=done?(r.co!=null?'<button class="cost" data-act="cost" data-id="'+r.id+'">'+money(r.co)+'</button>'
+    :'<button class="cost none" data-act="cost" data-id="'+r.id+'">+ খরচ</button>'):'';
+  return '<div class="item'+(done?' done':'')+'">'+
+    '<button class="chkbtn" data-act="toggle" data-id="'+r.id+'" aria-label="সম্পন্ন চিহ্ন"><span class="chk'+(done?' on':'')+'">'+(done?I.check:'')+'</span></button>'+
+    '<div class="body" data-act="edit" data-id="'+r.id+'"><div class="nm">'+esc(r.n)+'</div>'+meta+'</div>'+cost+
+    '<button class="pen" data-act="edit" data-id="'+r.id+'" aria-label="বদলান">'+I.pen+'</button></div>';
+}
+function viewDay(){
+  var t=st.type,dt=st.date;
+  var items=dayItems(dt,t),nb=dayItems(dt,'b'),nk=dayItems(dt,'k');
+  var h=dateBar(dt)+segHtml('seg',t,nb,nk);
+  h+='<button class="btn big" data-act="add">＋ '+(t==='b'?'নতুন আইটেম লিখুন':'নতুন কাজ লিখুন')+'</button>';
+  if(isDone(dt,t)){
+    h+='<div class="banner"><span>✔ এই তারিখের '+TGEN[t]+' তালিকা আর্কাইভে জমা আছে</span><button class="link" data-act="reopen">আবার খুলুন</button></div>';
+  }
+  if(!items.length){
+    h+='<div class="empty">এই তারিখে এখনো কিছু লেখা হয়নি।<br>উপরের বোতামে চেপে লিখুন, অথবা মূল তালিকা থেকে বেছে নিন।'+
+      '<button class="btn sec" data-act="tab" data-tab="master">মূল তালিকা থেকে বাছুন</button></div>';
+    return h;
+  }
+  var done=items.filter(function(r){return r.dn;}).length,pct=Math.round(done*100/items.length);
+  h+='<div class="prog"><i style="width:'+pct+'%"></i></div><div class="progtxt">'+bn(done)+'/'+bn(items.length)+' সম্পন্ন</div>';
+  groups(t,items).forEach(function(g){
+    var d=g.list.filter(function(r){return r.dn;}).length;
+    h+='<div class="cat"><span>'+esc(g.name)+'</span><span>'+bn(d)+'/'+bn(g.list.length)+'</span></div>';
+    g.list.forEach(function(r){h+=itemRow(r);});
+  });
+  if(!isDone(dt,t)){
+    h+='<button class="btn sec" style="margin-top:14px" data-act="finish">✔ '+(t==='b'?'বাজার সম্পন্ন — আর্কাইভে রাখুন':'দিনের কাজ সম্পন্ন — আর্কাইভে রাখুন')+'</button>';
+  }
+  return h;
+}
+function masterListHtml(){
+  var t=st.mtype,q=norm(st.q);
+  var list=masters(t).filter(function(r){return !q||norm(r.n).indexOf(q)>=0||norm(r.c).indexOf(q)>=0;});
+  if(!list.length){
+    return '<div class="empty">'+(q?'কিছু পাওয়া যায়নি।':'মূল তালিকা এখনো খালি।<br>দিনের তালিকায় নতুন কিছু লিখলে নিজে নিজেই এখানে জমা হবে।')+'</div>';
+  }
+  var inDay=new Set(dayItems(st.date,t).map(function(r){return norm(r.n);}));
+  var h='';
+  groups(t,list).forEach(function(g){
+    h+='<div class="cat"><span>'+esc(g.name)+'</span><span>'+bn(g.list.length)+'টি</span></div>';
+    g.list.forEach(function(r){
+      var qt=qtyTxt(r);
+      h+='<div class="item"><div class="body" style="padding-left:10px" data-act="medit" data-id="'+r.id+'"><div class="nm">'+esc(r.n)+'</div>'+(qt?'<div class="meta">'+qt+'</div>':'')+'</div>'+
+        (inDay.has(norm(r.n))?'<span class="added">✓ আছে</span>':'<button class="addbtn" data-act="madd" data-id="'+r.id+'">＋ যোগ</button>')+
+        '<button class="pen" data-act="medit" data-id="'+r.id+'" aria-label="বদলান">'+I.pen+'</button></div>';
+    });
+  });
+  return h;
+}
+function viewMaster(){
+  return '<h2>মূল তালিকা</h2>'+dateBar(st.date,'এই তারিখের তালিকায় যোগ হবে')+segHtml('mseg',st.mtype)+
+    '<input class="in" id="msearch" placeholder="নাম বা ক্যাটাগরি খুঁজুন…" value="'+esc(st.q)+'" autocomplete="off">'+
+    '<button class="btn sec" data-act="mnew" style="margin-bottom:4px">＋ মূল তালিকায় নতুন আইটেম</button>'+
+    '<div id="mlist">'+masterListHtml()+'</div>';
+}
+function viewArchive(){
+  var rows=Object.keys(R).map(function(i){return R[i];}).filter(function(r){return r.k==='d'&&r.cm&&!r.x;}).map(function(m){
+    var items=dayItems(m.dt,m.t);
+    return {dt:m.dt,t:m.t,n:items.length,done:items.filter(function(r){return r.dn;}).length,sum:totalCost(m.dt,m.t)};
+  }).filter(function(x){return x.n>0;}).sort(function(a,b){return a.dt<b.dt?1:a.dt>b.dt?-1:(a.t<b.t?-1:1);});
+  if(!rows.length){
+    return '<h2>আর্কাইভ</h2><div class="empty">এখনো কোনো তালিকা আর্কাইভে জমা হয়নি।<br>কোনো দিনের বাজার শেষ হলে ‘সম্পন্ন — আর্কাইভে রাখুন’ বোতাম চাপুন।</div>';
+  }
+  var byM={};
+  rows.forEach(function(x){var k=x.dt.slice(0,7);(byM[k]=byM[k]||[]).push(x);});
+  var h='<h2>আর্কাইভ</h2>';
+  Object.keys(byM).sort().reverse().forEach(function(k){
+    var list=byM[k],sum=list.reduce(function(s,x){return s+x.sum;},0);
+    h+='<div class="mh"><span>'+monthLabel(k+'-01')+'</span><span>'+(sum?'মোট ব্যয় '+money(sum):'')+'</span></div>';
+    list.forEach(function(x){
+      h+='<button class="arc" data-act="openarc" data-dt="'+x.dt+'" data-t="'+x.t+'"><div><div class="nm">'+dateLabel(x.dt)+'</div>'+
+        '<div class="meta"><span class="tag '+x.t+'">'+TNAME[x.t]+'</span> '+bn(x.done)+'/'+bn(x.n)+' সম্পন্ন</div></div>'+
+        '<div class="cost big">'+(x.sum?money(x.sum):'')+'</div></button>';
+    });
+  });
+  return h;
+}
+function viewSettings(){
+  var cc=['b','k'].map(function(t){
+    return customCats(t).map(function(c){
+      return '<div class="crow"><span>'+esc(c.n)+' <small class="meta">('+TNAME[t]+')</small></span><button class="link danger" data-act="delcat" data-id="'+c.id+'">মুছুন</button></div>';
+    }).join('');
+  }).join('');
+  var last='';
+  if(lastSyncAt){try{last=new Date(lastSyncAt).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'});}catch(e){last=bn(pad(new Date(lastSyncAt).getHours())+':'+pad(new Date(lastSyncAt).getMinutes()));}}
+  return '<h2>সেটিং</h2>'+
+  '<div class="card"><h3>পরিবারের সবার সঙ্গে সিঙ্ক</h3>'+
+  '<p class="hint">সিঙ্ক চালু করলে পরিবারের যে কেউ কিছু যোগ করলে বা টিক দিলে তা সবার ফোনে নিজে নিজেই দেখা যাবে। সিঙ্ক না করলেও অ্যাপ এই ফোনে ঠিকঠাক চলবে।</p>'+
+  '<label>আপনার নাম</label><input class="in" id="sName" value="'+esc(cfg.name)+'" placeholder="যেমন: আম্মু / রাহুল" autocomplete="off">'+
+  '<label>Web App URL</label><input class="in" id="sUrl" value="'+esc(cfg.url)+'" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
+  '<label>পরিবারের কোড</label><input class="in" id="sCode" value="'+esc(cfg.code)+'" autocapitalize="off" autocomplete="off" placeholder="Code.gs-এ যে কোড দিয়েছেন">'+
+  '<button class="btn" data-act="savecfg">সংরক্ষণ ও সিঙ্ক করুন</button>'+
+  '<p class="hint" style="margin-top:10px">'+(cfg.url&&cfg.code?'সিঙ্ক চালু আছে'+(last?' · সর্বশেষ সিঙ্ক: '+last:''):'সিঙ্ক এখনো চালু নেই')+'</p>'+
+  '<details><summary>সিঙ্ক চালু করার ধাপ</summary><ol>'+
+  '<li>Google Sheets-এ একটি নতুন খালি স্প্রেডশিট খুলুন।</li>'+
+  '<li>উপরের মেনু থেকে Extensions → Apps Script চাপুন।</li>'+
+  '<li>সঙ্গে দেওয়া Code.gs ফাইলের পুরো কোড সেখানে পেস্ট করুন। উপরের SECRET-এর ভেতরে পরিবারের একটি গোপন কোড লিখুন।</li>'+
+  '<li>Deploy → New deployment → Web app বেছে নিন। Execute as: Me, Who has access: Anyone দিয়ে Deploy করুন এবং অনুমতি দিন।</li>'+
+  '<li>যে Web app URL পাবেন সেটি আর একই কোডটি এখানে বসিয়ে ‘সংরক্ষণ ও সিঙ্ক করুন’ চাপুন।</li>'+
+  '<li>পরিবারের সবাই একই অ্যাপ খুলে একই URL ও কোড বসাবেন।</li></ol></details></div>'+
+  (cc?'<div class="card"><h3>আমার যোগ করা ক্যাটাগরি</h3>'+cc+'</div>':'')+
+  '<div class="card"><h3>ব্যাকআপ</h3><p class="hint">সব তালিকা একটি ফাইলে সংরক্ষণ করে রাখতে পারেন, পরে আবার ফিরিয়ে আনা যাবে।</p>'+
+  '<button class="btn sec" data-act="export">ব্যাকআপ ফাইল নামান</button>'+
+  '<button class="btn ghost" data-act="import">ব্যাকআপ ফাইল থেকে ফেরান</button></div>';
+}
+
+function updateTotal(){
+  var dt=st.date,b=totalCost(dt,'b'),k=totalCost(dt,'k'),tot=b+k;
+  $('#tlabel').textContent=(dt===todayKey()?'আজকের':'এই দিনের')+' মোট ব্যয়';
+  $('#tval').textContent=money(tot);
+  var sub=[];
+  if(b)sub.push('বাজার '+money(b));
+  if(k)sub.push('কাজ '+money(k));
+  $('#tsub').textContent=sub.length?sub.join(' · '):'টিক দেওয়ার সময় খরচ লিখলে এখানে যোগ হবে';
+}
+function render(){
+  var main=$('#main'),ae=document.activeElement;
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===st.tab);});
+  $('#totalbar').style.display=st.tab==='day'?'flex':'none';
+  if(st.tab==='master'&&ae&&ae.id==='msearch'){$('#mlist').innerHTML=masterListHtml();return;}
+  if(st.tab==='settings'&&ae&&main.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  var s=main.scrollTop;
+  var fn={day:viewDay,master:viewMaster,archive:viewArchive,settings:viewSettings}[st.tab];
+  main.innerHTML=fn();
+  main.scrollTop=s;
+  updateTotal();
+}
+function goTab(t){st.tab=t;render();$('#main').scrollTop=0;}
+
+/* ================= ফর্ম: আইটেম যোগ / বদল ================= */
+function setSel(sel,val){if(Array.prototype.some.call(sel.options,function(o){return o.value===val;}))sel.value=val;}
+function openForm(mode,id){
+  var isM=(mode==='madd'||mode==='medit');
+  var rec=id?R[id]:null,editing=!!rec;
+  var t=rec?rec.t:(isM?st.mtype:st.type);
+  var cats=catsFor(t).slice();
+  if(rec&&rec.c&&!cats.some(function(c){return norm(c)===norm(rec.c);}))cats.push(rec.c);
+  var selCat=rec?rec.c:(lastCat[t]&&cats.indexOf(lastCat[t])>=0?lastCat[t]:cats[0]);
+  var units=UNITS.slice();
+  if(rec&&rec.un&&units.indexOf(rec.un)<0)units.push(rec.un);
+  var selUnit=(rec&&rec.un)?rec.un:'কেজি';
+  var title=isM?(editing?'মূল তালিকার আইটেম বদলান':'মূল তালিকায় নতুন আইটেম'):
+    (editing?(t==='b'?'আইটেম বদলান':'কাজ বদলান'):(t==='b'?'বাজারের নতুন আইটেম':'নতুন কাজ'));
+  var sub=(!isM&&!editing)?'<p class="hint">'+dateLabel(st.date)+' এর তালিকায় যোগ হবে</p>':'';
+  var dl=masters(t).map(function(r){return '<option value="'+esc(r.n)+'">';}).join('');
+  var h='<h3>'+title+'</h3>'+sub+
+    '<label>'+(t==='b'?'আইটেমের নাম':'কাজের নাম')+'</label>'+
+    '<input class="in" id="fn" list="dl" autocomplete="off" placeholder="'+(t==='b'?'যেমন: আলু':'যেমন: বিদ্যুৎ বিল দেওয়া')+'" value="'+esc(rec?rec.n:'')+'">'+
+    '<datalist id="dl">'+dl+'</datalist>'+
+    '<label>ক্যাটাগরি</label><select class="in" id="fc">'+
+    cats.map(function(c){return '<option value="'+esc(c)+'"'+(norm(c)===norm(selCat)?' selected':'')+'>'+esc(c)+'</option>';}).join('')+
+    '<option value="__new">＋ নতুন ক্যাটাগরি…</option></select>'+
+    '<input class="in sub" id="newCat" placeholder="নতুন ক্যাটাগরির নাম" style="display:none">';
+  if(t==='b'){
+    h+='<label>পরিমাণ ও একক</label><div class="row">'+
+      '<input class="in" id="fq" inputmode="decimal" placeholder="যেমন: ২" value="'+(rec&&rec.q!=null?bn(rec.q):'')+'" style="flex:1;min-width:0">'+
+      '<select class="in" id="fu" style="flex:1.2;min-width:0">'+
+      units.map(function(u){return '<option value="'+esc(u)+'"'+(u===selUnit?' selected':'')+'>'+esc(u)+'</option>';}).join('')+
+      '<option value="__other">অন্য একক…</option></select></div>'+
+      '<input class="in sub" id="newUnit" placeholder="এককের নাম লিখুন" style="display:none">';
+  }
+  h+='<div class="gap"></div><button class="btn" id="fSave">'+(editing?'সংরক্ষণ করুন':'যোগ করুন')+'</button>';
+  if(!editing)h+='<button class="btn sec" id="fAgain">যোগ করে আরও লিখুন</button>';
+  if(editing)h+='<button class="btn danger" id="fDel">মুছে ফেলুন</button>';
+  h+='<button class="btn ghost" data-close>বাতিল</button>';
+  sheet(h);
+
+  var fn=$('#fn'),fc=$('#fc');
+  fc.onchange=function(){var n=$('#newCat');n.style.display=fc.value==='__new'?'block':'none';if(fc.value==='__new')n.focus();};
+  if(t==='b'){var fu=$('#fu');fu.onchange=function(){var n=$('#newUnit');n.style.display=fu.value==='__other'?'block':'none';if(fu.value==='__other')n.focus();};}
+  if(!editing){
+    fn.addEventListener('change',function(){
+      var m=masters(t).filter(function(r){return norm(r.n)===norm(fn.value);})[0];
+      if(!m)return;
+      setSel(fc,m.c);
+      if(t==='b'&&m.q!=null&&!$('#fq').value){$('#fq').value=bn(m.q);if(m.un)setSel($('#fu'),m.un);}
+    });
+  }
+  fn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doSave(false);}});
+  $('#fSave').onclick=function(){doSave(false);};
+  if($('#fAgain'))$('#fAgain').onclick=function(){doSave(true);};
+  if($('#fDel')){
+    var armed=false;
+    $('#fDel').onclick=function(){
+      if(!armed){armed=true;this.textContent='নিশ্চিত? আবার চাপুন';return;}
+      if(isM){
+        masters(t).forEach(function(){});
+        all('m').filter(function(r){return r.t===t&&norm(r.n)===norm(rec.n);}).forEach(function(r){upd(r,{x:1});});
+      }else{
+        all('i').filter(function(r){return r.t===t&&r.dt===rec.dt&&norm(r.n)===norm(rec.n);}).forEach(function(r){upd(r,{x:1});});
+      }
+      closeSheet();render();toast('মুছে ফেলা হয়েছে');
+    };
+  }
+  if(!editing)setTimeout(function(){fn.focus();},200);
+
+  function doSave(again){
+    var name=fn.value.trim().replace(/\s+/g,' ');
+    if(!name){toast('নাম লিখুন');fn.focus();return;}
+    var cat=fc.value;
+    if(cat==='__new'){
+      cat=$('#newCat').value.trim();
+      if(!cat){toast('ক্যাটাগরির নাম লিখুন');$('#newCat').focus();return;}
+    }
+    var q=null,un='';
+    if(t==='b'){
+      q=parseNum($('#fq').value);
+      un=$('#fu').value;
+      if(un==='__other')un=$('#newUnit').value.trim();
+      if(q==null)un='';
+    }
+    var dt=st.date;
+    if(mode==='add'){
+      if(dayItems(dt,t).some(function(r){return norm(r.n)===norm(name);})){
+        toast('‘'+name+'’ এই তারিখের তালিকায় আগেই আছে');return;
+      }
+      ensureCat(t,cat);lastCat[t]=cat;
+      newItem(dt,t,{n:name,c:cat,q:q,un:un});
+      ensureMaster(t,name,cat,q,un);
+      toast('যোগ হয়েছে ✓');
+      if(again){fn.value='';if(t==='b')$('#fq').value='';fn.focus();render();return;}
+    }else if(mode==='edit'){
+      if(dayItems(rec.dt,t).some(function(r){return r.id!==rec.id&&norm(r.n)===norm(name);})){
+        toast('‘'+name+'’ নামে আরেকটি আইটেম এই তালিকায় আছে');return;
+      }
+      ensureCat(t,cat);
+      upd(rec,{n:name,c:cat,q:q,un:un});
+      toast('সংরক্ষিত ✓');
+    }else if(mode==='madd'){
+      if(masters(t).some(function(r){return norm(r.n)===norm(name);})){toast('মূল তালিকায় আগেই আছে');return;}
+      ensureCat(t,cat);lastCat[t]=cat;
+      put({id:uid('m'),k:'m',t:t,n:name,c:cat,q:q,un:un,ts:Date.now()});
+      toast('মূল তালিকায় যোগ হয়েছে ✓');
+      if(again){fn.value='';if(t==='b')$('#fq').value='';fn.focus();render();return;}
+    }else{
+      if(masters(t).some(function(r){return r.id!==rec.id&&norm(r.n)===norm(name);})){toast('এই নামে আরেকটি আইটেম আছে');return;}
+      ensureCat(t,cat);
+      upd(rec,{n:name,c:cat,q:q,un:un});
+      toast('সংরক্ষিত ✓');
+    }
+    closeSheet();render();
+  }
+}
+
+/* ================= টিক ও খরচ ================= */
+function toggle(id){
+  var r=R[id];if(!r)return;
+  if(r.dn){upd(r,{dn:0});render();}else openCost(id);
+}
+function openCost(id){
+  var r=R[id];if(!r)return;
+  sheet('<h3>'+esc(r.n)+'</h3><p class="hint">'+(r.dn?'খরচ বদলান বা মুছে দিন।':'সম্পন্ন করার সময় খরচ লিখতে পারেন — না লিখলেও চলবে।')+'</p>'+
+    '<label>খরচ (টাকা) — ঐচ্ছিক</label><input class="in" id="costIn" inputmode="decimal" placeholder="যেমন: ১২০" autocomplete="off" value="'+(r.co!=null?bn(r.co):'')+'">'+
+    '<div class="gap"></div><button class="btn" id="costOk">✓ '+(r.dn?'সংরক্ষণ করুন':'সম্পন্ন')+'</button>'+
+    '<button class="btn ghost" data-close>বাতিল</button>');
+  var inp=$('#costIn');
+  function ok(){var v=parseNum(inp.value);upd(r,{dn:1,co:v});closeSheet();render();}
+  $('#costOk').onclick=ok;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ok();}});
+  setTimeout(function(){inp.focus();inp.select();},200);
+}
+
+/* ================= আর্কাইভে জমা ================= */
+function finish(){
+  var t=st.type,dt=st.date,items=dayItems(dt,t);
+  if(!items.length){toast('তালিকা খালি');return;}
+  var pend=items.filter(function(r){return !r.dn;});
+  if(!pend.length){setComplete(dt,t,1);toast('✔ আর্কাইভে জমা হয়েছে');render();return;}
+  sheet('<h3>'+bn(pend.length)+'টি এখনো বাকি আছে</h3><ul>'+pend.slice(0,8).map(function(r){return '<li>'+esc(r.n)+'</li>';}).join('')+
+    (pend.length>8?'<li>…আরও '+bn(pend.length-8)+'টি</li>':'')+'</ul>'+
+    '<button class="btn" id="fMove">বাকিগুলো পরের দিনের তালিকায় নিয়ে যান</button>'+
+    '<button class="btn sec" id="fKeep">যেমন আছে তেমনই আর্কাইভ করুন</button>'+
+    '<button class="btn ghost" data-close>বাতিল</button>');
+  $('#fMove').onclick=function(){
+    var nx=addDays(dt,1),ex=dayItems(nx,t).map(function(r){return norm(r.n);});
+    pend.forEach(function(r){if(ex.indexOf(norm(r.n))<0)newItem(nx,t,{n:r.n,c:r.c,q:r.q,un:r.un});});
+    setComplete(dt,t,1);closeSheet();render();toast('আর্কাইভে জমা হয়েছে, বাকিগুলো পরের দিনে নেওয়া হয়েছে');
+  };
+  $('#fKeep').onclick=function(){setComplete(dt,t,1);closeSheet();render();toast('✔ আর্কাইভে জমা হয়েছে');};
+}
+
+/* ================= সিঙ্ক ================= */
+var syncTimer=null,syncing=false,again=false;
+function cfgOK(){return !!(cfg.url&&cfg.code);}
+function setStatus(s){
+  var map={ok:'সিঙ্ক হয়েছে',sync:'সিঙ্ক হচ্ছে…',wait:'অপেক্ষমাণ',err:'অফলাইন',off:'সিঙ্ক বন্ধ',bad:'কোড ভুল'};
+  $('#dot').className='dot '+s;$('#stxt').textContent=map[s]||'';
+}
+function schedSync(){
+  if(!cfgOK()){setStatus('off');return;}
+  setStatus('wait');clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow();},700);
+}
+function syncNow(manual){
+  if(!cfgOK()){setStatus('off');if(manual)toast('সেটিং থেকে সিঙ্ক চালু করুন');return Promise.resolve();}
+  if(syncing){again=true;return Promise.resolve();}
+  syncing=true;setStatus('sync');
+  var ids=Array.from(dirty),sent={},recs=[];
+  ids.forEach(function(id){var r=R[id];if(r){sent[id]=r.u;recs.push(r);}else dirty.delete(id);});
+  var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort();},25000);
+  return fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({code:cfg.code,since:since,recs:recs}),signal:ctrl.signal})
+  .then(function(res){return res.json();})
+  .then(function(d){
+    clearTimeout(to);
+    if(!d.ok){
+      if(d.err==='code'){setStatus('bad');toast('পরিবারের কোড মেলেনি');return;}
+      throw new Error(d.err||'x');
+    }
+    ids.forEach(function(id){if(R[id]&&sent[id]===R[id].u)dirty.delete(id);});
+    var changed=false;
+    (d.recs||[]).forEach(function(r){
+      var l=R[r.id];
+      if(!l||r.u>l.u){R[r.id]=r;dirty.delete(r.id);changed=true;}
+    });
+    since=d.seq;lastSyncAt=Date.now();save();
+    setStatus(dirty.size?'wait':'ok');
+    if(changed)render();
+    if(manual)toast('সিঙ্ক সম্পন্ন ✓');
+  })
+  .catch(function(){clearTimeout(to);setStatus('err');if(manual)toast('সংযোগ হয়নি — ইন্টারনেট বা URL দেখুন');})
+  .then(function(){syncing=false;if(again){again=false;syncNow();}});
+}
+setInterval(function(){if(!document.hidden&&cfgOK()&&!syncing)syncNow();},8000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow();});
+window.addEventListener('online',function(){syncNow();});
+
+/* ================= ব্যাকআপ ================= */
+function exportData(){
+  var blob=new Blob([JSON.stringify({v:1,R:R})],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ghorer-khata-backup-'+todayKey()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+/* ================= ইভেন্ট ================= */
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-act]');if(!a)return;
+  var act=a.dataset.act,id=a.dataset.id;
+  switch(act){
+    case 'tab':goTab(a.dataset.tab);break;
+    case 'prev':st.date=addDays(st.date,-1);render();break;
+    case 'next':st.date=addDays(st.date,1);render();break;
+    case 'today':st.date=todayKey();render();break;
+    case 'seg':st.type=a.dataset.t;render();break;
+    case 'mseg':st.mtype=a.dataset.t;render();break;
+    case 'add':openForm('add');break;
+    case 'edit':openForm('edit',id);break;
+    case 'toggle':toggle(id);break;
+    case 'cost':openCost(id);break;
+    case 'finish':finish();break;
+    case 'reopen':setComplete(st.date,st.type,0);render();toast('তালিকা আবার খোলা হয়েছে');break;
+    case 'mnew':openForm('madd');break;
+    case 'medit':openForm('medit',id);break;
+    case 'madd':
+      var m=R[id];if(!m)break;
+      if(dayItems(st.date,m.t).some(function(r){return norm(r.n)===norm(m.n);})){toast('আগেই আছে');break;}
+      newItem(st.date,m.t,{n:m.n,c:m.c,q:m.q,un:m.un});
+      toast('‘'+m.n+'’ যোগ হয়েছে ✓');
+      $('#mlist').innerHTML=masterListHtml();
+      break;
+    case 'openarc':st.date=a.dataset.dt;st.type=a.dataset.t;goTab('day');break;
+    case 'delcat':if(R[id]){upd(R[id],{x:1});render();toast('ক্যাটাগরি মুছে ফেলা হয়েছে');}break;
+    case 'savecfg':
+      cfg.name=$('#sName').value.trim();
+      var url=$('#sUrl').value.trim(),code=$('#sCode').value.trim();
+      if(url&&url.indexOf('https://script.google.com/')!==0){toast('URL-টি https://script.google.com/ দিয়ে শুরু হওয়া উচিত');return;}
+      if(url&&!code){toast('পরিবারের কোড লিখুন');return;}
+      var changedCfg=(url!==cfg.url||code!==cfg.code);
+      cfg.url=url;cfg.code=code;saveCfg();
+      if(cfgOK()){
+        if(changedCfg){Object.keys(R).forEach(function(i){dirty.add(i);});since=0;save();}
+        syncNow(true);
+      }else{setStatus('off');toast('সংরক্ষিত — সিঙ্ক বন্ধ আছে');}
+      break;
+    case 'syncpill':if(cfgOK())syncNow(true);else goTab('settings');break;
+    case 'export':exportData();break;
+    case 'import':$('#impf').click();break;
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.classList&&t.classList.contains('datepick')&&t.value){st.date=t.value;render();}
+  if(t.id==='impf'&&t.files&&t.files[0]){
+    var fr=new FileReader();
+    fr.onload=function(){
+      try{
+        var o=JSON.parse(fr.result),n=0;
+        Object.keys(o.R||{}).forEach(function(id){
+          var r=o.R[id];
+          if(!R[id]||r.u>R[id].u){R[id]=r;dirty.add(id);n++;}
+        });
+        save();schedSync();render();toast(bn(n)+'টি তথ্য ফিরিয়ে আনা হয়েছে');
+      }catch(err){toast('ফাইলটি পড়া যায়নি');}
+      t.value='';
+    };
+    fr.readAsText(t.files[0]);
+  }
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='msearch'){st.q=e.target.value;$('#mlist').innerHTML=masterListHtml();}
+});
+
+/* ================= স্বাগতম ================= */
+function welcome(){
+  cfg.welcomed=true;saveCfg();
+  sheet('<h3>স্বাগতম 👋</h3><p class="hint">আপনার নাম লিখুন — পরিবারের অন্যরা দেখতে পাবে কে কোন আইটেম যোগ করেছে।</p>'+
+    '<input class="in" id="wName" placeholder="আপনার নাম" autocomplete="off"><div class="gap"></div>'+
+    '<button class="btn" id="wOk">শুরু করুন</button><button class="btn ghost" data-close>পরে বলব</button>');
+  $('#wOk').onclick=function(){cfg.name=$('#wName').value.trim();saveCfg();closeSheet();render();};
+}
+
+/* ================= শুরু ================= */
+load();
+setStatus(cfgOK()?(dirty.size?'wait':'ok'):'off');
+render();
+if(cfgOK())syncNow();
+if(!cfg.welcomed&&!cfg.name)setTimeout(welcome,400);
+})();
+</script>
+</body>
+</html>
